@@ -1,25 +1,30 @@
-version: '3.4'
-
 services:
   cleanarchitecturedb:
     container_name: cleanarchitecturedb
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Copia .env.example como .env y define POSTGRES_PASSWORD}
       - POSTGRES_DB=cleanarchitecture
     restart: always
     volumes:
       - ./containers/database:/var/lib/postgresql/data
     ports:
       - 5432:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d cleanarchitecture"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   cleanarchitectureapi:
     container_name: cleanarchitectureapi
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5000
-      - "ConnectionStrings__ConnectionStrings=Host=cleanarchitecturedb;Port=5432;Database=cleanarchitecture;Username=postgres;Password=postgres;"
+      - "ConnectionStrings__ConnectionStrings=Host=cleanarchitecturedb;Port=5432;Database=cleanarchitecture;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      - "Jwt__SecretKey=${JWT_SECRET_KEY:?Define JWT_SECRET_KEY en .env}"
     depends_on:
-      - cleanarchitecturedb
+      cleanarchitecturedb:
+        condition: service_healthy
     ports:
-      - 80:5000
+      - 9000:5000

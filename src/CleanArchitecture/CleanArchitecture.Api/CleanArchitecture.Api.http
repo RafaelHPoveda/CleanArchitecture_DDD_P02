@@ -1,6 +1,15 @@
-@CleanArchitecture.Api_HostAddress = http://localhost:5289
+@host = http://localhost:9000
 
-GET {{CleanArchitecture.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Iniciar sesión con el usuario de prueba
+# @name login
+POST {{host}}/api/users/login
+Content-Type: application/json
 
-###
+{
+  "email": "demo@example.com",
+  "password": "Demo1234#."
+}
+
+### Buscar vehículos disponibles
+GET {{host}}/api/vehiculos/search?startDate=2027-01-10&endDate=2027-01-15
+Authorization: Bearer {{login.response.body.*}}

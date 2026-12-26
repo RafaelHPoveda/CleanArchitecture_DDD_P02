@@ -35,8 +35,11 @@ if (app.Environment.IsDevelopment())
 }
 
 await app.ApplyMigration();
-app.SeedData();
-app.SeedDataAuthentication();
+if (app.Environment.IsDevelopment())
+{
+    app.SeedData();
+    app.SeedDataAuthentication();
+}
 
 app.UseCustomExceptionHandler();
 

@@ -362,3 +362,6 @@ MigrationBackup/
 
 # containers folder
 containers/
+
+# Claves locales
+.env

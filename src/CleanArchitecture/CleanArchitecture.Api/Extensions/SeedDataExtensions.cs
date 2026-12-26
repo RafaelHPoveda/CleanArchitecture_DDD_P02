@@ -68,6 +68,11 @@ public static class SeedDataExtensions
         var sqlConnectionFactory = scope.ServiceProvider.GetRequiredService<ISqlConnectionFactory>();
         using var connection = sqlConnectionFactory.CreateConnection();
 
+        if (connection.ExecuteScalar<int>("SELECT COUNT(*) FROM public.vehiculos") > 0)
+        {
+            return;
+        }
+
         var faker = new Faker();
 
         List<object> vehiculos = new();
